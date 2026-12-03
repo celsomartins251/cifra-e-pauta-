@@ -356,8 +356,8 @@ let flats=true,sel=0,loop=true,ab=0,cn=-1,kp=null,kb=true,kd='q',ko=4;
 const demo=()=>({title:'Exemplo',art:'cifra com divisão rítmica e pauta',tempo:100,ts:[4,4],measures:[
 {t:'c',sec:'A',rs:1,ch:'Cm',rh:'x.x.x.xx'},{t:'c',ch:'Gm',rh:'x.x.x.xx'},{t:'c',ch:'Dm',rh:'x.x.x.xx'},{t:'c',ch:'Eb Dm',rh:'x.x.x.xx',re:1},
 {t:'s',sec:'B',clef:'bass',ch:'Cm',nt:'C2q | Eb2e G2e | C3h |',note:'linha de baixo'},{t:'s',clef:'treble',ch:'Gm',nt:'G4q | Bb4q | D5q | Bb4q'},{t:'s',clef:'alto',ch:'Dm',nt:'D3q | F3q | A3q | F3q'},{t:'c',ch:'G7 Cm',rh:'x.x.x.x.',re:1}]});
-let S;try{S=JSON.parse(localStorage.getItem('cp2'))}catch(e){}
-if(!S||!S.measures)S=demo();
+let S;try{const raw=localStorage.getItem('cp2');S=raw?JSON.parse(raw):null;if(S&&!Array.isArray(S.measures)){try{localStorage.setItem('cp2_recovery_backup',raw)}catch(e){}S=null}}catch(e){try{const raw=localStorage.getItem('cp2');if(raw)localStorage.setItem('cp2_recovery_backup',raw)}catch(_){}S=null}
+if(!S||!Array.isArray(S.measures))S=demo();
 let hist=[JSON.stringify(S)];const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem('cp2',j)}catch(e){}if(hist[hist.length-1]!==j){hist.push(j);if(hist.length>100)hist.shift()}};
 function tsAt(i){let t=S.ts;for(let j=0;j<=i&&j<S.measures.length;j++)if(S.measures[j].ts)t=S.measures[j].ts;return t}
 /* CLAVE HERDADA: m.clef só existe no compasso onde a clave foi colocada; os seguintes herdam */
@@ -699,7 +699,7 @@ R();E();
 
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('./sw.js?v=20', {
+      const registration = await navigator.serviceWorker.register('./sw.js?v=21', {
         scope: './',
         updateViaCache: 'none'
       });
