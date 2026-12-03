@@ -358,6 +358,24 @@ const demo=()=>({title:'Exemplo',art:'cifra com divisão rítmica e pauta',tempo
 {t:'s',sec:'B',clef:'bass',ch:'Cm',nt:'C2q | Eb2e G2e | C3h |',note:'linha de baixo'},{t:'s',clef:'treble',ch:'Gm',nt:'G4q | Bb4q | D5q | Bb4q'},{t:'s',clef:'alto',ch:'Dm',nt:'D3q | F3q | A3q | F3q'},{t:'c',ch:'G7 Cm',rh:'x.x.x.x.',re:1}]});
 let S;try{const raw=localStorage.getItem('cp2');S=raw?JSON.parse(raw):null;if(S&&!Array.isArray(S.measures)){try{localStorage.setItem('cp2_recovery_backup',raw)}catch(e){}S=null}}catch(e){try{const raw=localStorage.getItem('cp2');if(raw)localStorage.setItem('cp2_recovery_backup',raw)}catch(_){}S=null}
 if(!S||!Array.isArray(S.measures))S=demo();
+// Normaliza projetos antigos antes da migração e da criação dos controles.
+// Mantém uma cópia íntegra dos dados originais antes de qualquer ajuste.
+try{
+  if(S && typeof S==='object'){
+    const needsFix=!Array.isArray(S.ts)||S.ts.length!==2||!Number.isFinite(+S.ts[0])||!Number.isFinite(+S.ts[1])||!Number.isFinite(+S.tempo)||!S.measures.every(m=>m&&typeof m==='object'&&!Array.isArray(m));
+    if(needsFix){const raw=localStorage.getItem('cp2');if(raw)localStorage.setItem('cp2_recovery_backup',raw);}
+    if(!Array.isArray(S.ts)||S.ts.length!==2||!Number.isFinite(+S.ts[0])||!Number.isFinite(+S.ts[1]))S.ts=[4,4];
+    S.ts=[Math.max(1,Math.min(32,Math.round(+S.ts[0])||4)),Math.max(1,Math.min(32,Math.round(+S.ts[1])||4))];
+    if(!Number.isFinite(+S.tempo))S.tempo=100;
+    S.tempo=Math.max(20,Math.min(300,+S.tempo));
+    if(typeof S.title!=='string')S.title='';
+    if(typeof S.art!=='string')S.art='';
+    S.measures=S.measures.filter(m=>m&&typeof m==='object'&&!Array.isArray(m));
+    S.measures.forEach(m=>{if(!['c','s'].includes(m.t))m.t='c';if(typeof m.ch!=='string')m.ch='';if(typeof m.nt!=='string')m.nt='';});
+    if(!S.measures.length)S.measures.push({t:'c',ch:'',nt:'xq | xq'});
+  }
+}catch(err){console.warn('Projeto antigo preservado; usando estrutura segura:',err);S=demo();}
+
 let hist=[JSON.stringify(S)];const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem('cp2',j)}catch(e){}if(hist[hist.length-1]!==j){hist.push(j);if(hist.length>100)hist.shift()}};
 function tsAt(i){let t=S.ts;for(let j=0;j<=i&&j<S.measures.length;j++)if(S.measures[j].ts)t=S.measures[j].ts;return t}
 /* CLAVE HERDADA: m.clef só existe no compasso onde a clave foi colocada; os seguintes herdam */
