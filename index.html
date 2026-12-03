@@ -24,7 +24,7 @@ button.on,.tg.on{background:var(--sel);border-color:var(--acc)}
 main{max-width:980px;margin:0 auto;padding:12px}
 .ti{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .ti input{flex:1 1 180px;font:600 20px Fraunces,Georgia,serif;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
-#chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+#chart{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line)}
 .m{cursor:pointer;border-bottom:1px solid var(--line);position:relative}
 .m.sel{background:var(--sel)}
 .m.on{background:color-mix(in srgb,var(--acc) 28%,transparent)}
@@ -37,7 +37,7 @@ main{max-width:980px;margin:0 auto;padding:12px}
 .sl button.x{background:var(--ink);color:var(--paper)}
 textarea,#ch,#nt{width:100%}
 .hint{font-size:12.5px;color:var(--mute)}
-@media (max-width:640px){#chart{grid-template-columns:1fr}}
+@media (max-width:640px){#chart{grid-template-columns:repeat(2,1fr)}}
 .lg{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .lc{flex:0 0 112px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:6px;height:auto}
 .lc small{font-size:11px;color:var(--mute);line-height:1.2}
