@@ -1,4 +1,4 @@
-const CACHE_NAME = "cifra-e-pauta-v9";
+const CACHE_NAME = "cifra-e-pauta-v10";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,11 +7,17 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(APP_SHELL.map(async path => {
+      const url = new URL(path, self.registration.scope);
+      const request = new Request(url.href, {cache: "reload"});
+      const response = await fetch(request);
+      if (!response || !response.ok) throw new Error("Falha ao atualizar: " + path);
+      await cache.put(url.href, response);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("message", event => {
