@@ -416,15 +416,21 @@ if(w=='q')return `<path d="M${x-2} ${top+6}l5 6 -5 6 4 5q-4 0 -4 4" fill="none" 
 const c=FLG[w];let o=ln(x+3,top+10,x-2-(c-1)*1.1,top+22+(c-1)*8,1.5);for(let k=0;k<c;k++){const cx=x-1.5-k*1.1,cy=top+13+k*8;o+=`<circle cx="${cx}" cy="${cy}" r="2.1" fill="currentColor"/><path d="M${cx+1.5} ${cy-1}q2.2 0 ${3.2+k*1.1} -3.2" fill="none" stroke="currentColor" stroke-width="1.2"/>`}return o}
 function drawEvs(list,xf,top,bot,c,hl){let o='',pv=null,gs={};
 const P=list.map((e,i)=>e.r?{x:xf(e.t,i),d:0}:({x:xf(e.t,i),d:e.x?4:e.step-c.b})),all=[],gof=[];
-/* Distribui eventos muito próximos dentro do mesmo tempo.
-   A duração continua determinando a posição; só abrimos pequenos intervalos
-   entre semicolcheias para evitar que cabeças e hastes se sobreponham. */
-const beatGroups={};
-list.forEach((e,i)=>{const b=e.b??0;(beatGroups[b]||(beatGroups[b]=[])).push(i)});
-Object.values(beatGroups).forEach(ids=>{
-  if(ids.length<2)return;
-  const xs=ids.map(i=>P[i].x),minGap=12.5,adjusted=[xs[0]];
-  for(let j=1;j<xs.length;j++)adjusted[j]=Math.max(xs[j],adjusted[j-1]+minGap);
+/* Abre espaço somente entre cabeças de semicolcheias consecutivas.
+   Colcheias, semínimas, pausas e demais figuras mantêm suas posições originais. */
+const sixteenthRuns=[];
+let sixteenthRun=[];
+list.forEach((e,i)=>{
+  if(!e.r&&!e.x&&e.cd==='s') sixteenthRun.push(i);
+  else {
+    if(sixteenthRun.length>1) sixteenthRuns.push(sixteenthRun);
+    sixteenthRun=[];
+  }
+});
+if(sixteenthRun.length>1) sixteenthRuns.push(sixteenthRun);
+sixteenthRuns.forEach(ids=>{
+  const xs=ids.map(i=>P[i].x),minGap=15.2,adjusted=[xs[0]];
+  for(let j=1;j<xs.length;j++) adjusted[j]=Math.max(xs[j],adjusted[j-1]+minGap);
   if(adjusted[adjusted.length-1]-xs[xs.length-1]<.1)return;
   const shift=((xs[0]+xs[xs.length-1])-(adjusted[0]+adjusted[adjusted.length-1]))/2;
   ids.forEach((i,j)=>P[i].x=adjusted[j]+shift);
@@ -541,11 +547,22 @@ const ns=ac.createBufferSource(),nf=ac.createBiquadFilter(),ng=ac.createGain();n
 function ksb(n,k){const key=k+n;if(kc[key])return kc[key];const sr=ac.sampleRate,N=Math.max(2,Math.round(sr/hz(n)-.5)),len=sr*(k=='b'?1.6:1.8)|0,b=ac.createBuffer(1,len,sr),y=b.getChannelData(0),sm=k=='b'?.22:k=='n'?.3:.55,gn=k=='b'?.9985:.9975;let p=0;
 for(let i=0;i<N;i++){p+=((Math.random()*2-1)-p)*sm;y[i]=p}for(let i=N;i<len;i++)y[i]=gn*.5*(y[i-N]+y[i>N?i-N-1:i-N]);
 let mx=0.0001;for(let i=0;i<len;i++)mx=Math.max(mx,Math.abs(y[i]));for(let i=0;i<len;i++)y[i]/=mx;return kc[key]={b,r:(N+.5)*hz(n)/sr}}
-function ksv(n,t,d,v,o,k){const c=ksb(n,k),s=ac.createBufferSource(),g=ac.createGain(),fl=ac.createBiquadFilter(),h=Math.max(d,.1);s.buffer=c.b;s.playbackRate.value=c.r;fl.type=k=='b'?'lowpass':'highpass';fl.frequency.value=k=='b'?1400:80;rel(g,t,d,v*.9,k=='b'?.1:.18);s.connect(fl);fl.connect(g);g.connect(o);s.start(t);s.stop(t+h+1.2);
-if(k=='b'){const so=ac.createOscillator(),sg=ac.createGain();so.frequency.value=hz(n);sg.gain.setValueAtTime(v*.35,t);sg.gain.exponentialRampToValueAtTime(.0001,t+Math.min(h+.1,1.2));so.connect(sg);sg.connect(o);so.start(t);so.stop(t+h+1.3)}}
+function ksv(n,t,d,v,o,k){const c=ksb(n,k),s=ac.createBufferSource(),g=ac.createGain(),fl=ac.createBiquadFilter(),h=Math.max(d,.1);s.buffer=c.b;s.playbackRate.value=c.r;fl.type=k=='b'?'lowpass':'highpass';fl.frequency.value=k=='b'?1400:80;rel(g,t,d,v*.9,k=='b'?.1:.18);s.connect(fl);fl.connect(g);g.connect(o);s.start(t);s.stop(t+h+1.2)}
+function bassTone(n,t,d,v,o){
+  const c=ksb(n,'b'),s=ac.createBufferSource(),g=ac.createGain(),fl=ac.createBiquadFilter(),h=Math.max(d,.12);
+  s.buffer=c.b;s.playbackRate.value=c.r;
+  fl.type='lowpass';fl.frequency.setValueAtTime(920,t);fl.frequency.exponentialRampToValueAtTime(560,t+.22);fl.Q.value=.58;
+  rel(g,t,d,v*.52,.14);s.connect(fl);fl.connect(g);g.connect(o);s.start(t);s.stop(t+h+.45);
+  const sub=ac.createOscillator(),sg=ac.createGain(),sf=ac.createBiquadFilter();
+  sub.type='sine';sub.frequency.setValueAtTime(hz(n),t);
+  sf.type='lowpass';sf.frequency.value=260;
+  sg.gain.setValueAtTime(.0001,t);sg.gain.linearRampToValueAtTime(v*.13,t+.012);
+  sg.gain.setTargetAtTime(0,t+Math.max(h,.18),.12);
+  sub.connect(sf);sf.connect(sg);sg.connect(o);sub.start(t);sub.stop(t+h+.5);
+}
 function lead(n,t,d,v,o){const f=hz(n),a=ac.createOscillator(),b=ac.createOscillator(),lf=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),fl=ac.createBiquadFilter(),h=Math.max(d,.1);a.type='sawtooth';b.type='square';b.detune.value=7;a.frequency.value=f;b.frequency.value=f;lf.frequency.value=5.5;lg.gain.value=f*.006;lf.connect(lg);lg.connect(a.frequency);lg.connect(b.frequency);fl.type='lowpass';fl.frequency.value=Math.min(6000,f*5);
 g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*.16,t+.03);g.gain.setValueAtTime(v*.16,t+h);g.gain.setTargetAtTime(0,t+h,.07);a.connect(fl);b.connect(fl);fl.connect(g);g.connect(o);[a,b,lf].forEach(x=>{x.start(t);x.stop(t+h+.6)})}
-const INST={piano:pno,nylon:(n,t,d,v,o)=>ksv(n,t,d,v,o,'n'),clean:(n,t,d,v,o)=>ksv(n,t,d,v,o,'c'),bass:(n,t,d,v,o)=>ksv(n,t,d,v,o,'b'),lead};
+const INST={piano:pno,nylon:(n,t,d,v,o)=>ksv(n,t,d,v,o,'n'),clean:(n,t,d,v,o)=>ksv(n,t,d,v,o,'c'),bass:bassTone,lead};
 function nzb(){if(!nb_){nb_=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb_.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nb_}
 function nsrc(t,len,ty,f,q,v,dec,o){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nzb();fl.type=ty;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dec);s.connect(fl);fl.connect(g);g.connect(o);s.start(t);s.stop(t+len)}
 function osw(t,f0,f1,v,dec,o){const s=ac.createOscillator(),g=ac.createGain();s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(f1,t+dec*.4);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dec);s.connect(g);g.connect(o);s.start(t);s.stop(t+dec+.05)}
