@@ -1,4 +1,4 @@
-const CACHE_NAME = "cifra-e-pauta-v11";
+const CACHE_NAME = "cifra-e-pauta-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
