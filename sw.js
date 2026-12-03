@@ -1,9 +1,9 @@
-const CACHE_NAME = "cifra-e-pauta-v13";
+const CACHE_NAME = "cifra-e-pauta-v14";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./%C3%8Dconi.png"
+  "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
