@@ -415,7 +415,21 @@ function restG(e,x,top){const w=e.cd;if(w=='w')return `<rect x="${x-5}" y="${top
 if(w=='q')return `<path d="M${x-2} ${top+6}l5 6 -5 6 4 5q-4 0 -4 4" fill="none" stroke="currentColor" stroke-width="2"/>`;
 const c=FLG[w];let o=ln(x+3,top+10,x-2-(c-1)*1.1,top+22+(c-1)*8,1.5);for(let k=0;k<c;k++){const cx=x-1.5-k*1.1,cy=top+13+k*8;o+=`<circle cx="${cx}" cy="${cy}" r="2.1" fill="currentColor"/><path d="M${cx+1.5} ${cy-1}q2.2 0 ${3.2+k*1.1} -3.2" fill="none" stroke="currentColor" stroke-width="1.2"/>`}return o}
 function drawEvs(list,xf,top,bot,c,hl){let o='',pv=null,gs={};
-const P=list.map((e,i)=>e.r?null:{x:xf(e.t,i),d:e.x?4:e.step-c.b}),all=[],gof=[];let cu=null;
+const P=list.map((e,i)=>e.r?{x:xf(e.t,i),d:0}:({x:xf(e.t,i),d:e.x?4:e.step-c.b})),all=[],gof=[];
+/* Distribui eventos muito próximos dentro do mesmo tempo.
+   A duração continua determinando a posição; só abrimos pequenos intervalos
+   entre semicolcheias para evitar que cabeças e hastes se sobreponham. */
+const beatGroups={};
+list.forEach((e,i)=>{const b=e.b??0;(beatGroups[b]||(beatGroups[b]=[])).push(i)});
+Object.values(beatGroups).forEach(ids=>{
+  if(ids.length<2)return;
+  const xs=ids.map(i=>P[i].x),minGap=10.2,adjusted=[xs[0]];
+  for(let j=1;j<xs.length;j++)adjusted[j]=Math.max(xs[j],adjusted[j-1]+minGap);
+  if(adjusted[adjusted.length-1]-xs[xs.length-1]<.1)return;
+  const shift=((xs[0]+xs[xs.length-1])-(adjusted[0]+adjusted[adjusted.length-1]))/2;
+  ids.forEach((i,j)=>P[i].x=adjusted[j]+shift);
+});
+let cu=null;
 list.forEach((e,i)=>{const bm=!e.r&&e.cd!='w'&&(FLG[e.cd]||0)>0,gid=e.g?e.g.id:0;if(bm&&cu&&cu.b==e.b&&cu.gid==gid)cu.i.push(i);else{cu=bm?{b:e.b,gid,i:[i]}:null;if(cu)all.push(cu)}});
 const BG=all.filter(g=>g.i.length>1);
 BG.forEach(g=>{const sx=list[g.i[0]].x,mf=Math.max(...g.i.map(k=>FLG[list[k].cd])),L=(sx?22:26)+(mf>2?(mf-2)*5:0),ys=g.i.map(k=>bot-P[k].d*4);g.up=sx?true:g.i.reduce((a,k)=>a+P[k].d,0)/g.i.length<4;g.ey=g.up?Math.min(...ys)-L:Math.max(...ys)+L;g.mf=mf;g.i.forEach(k=>gof[k]=g)});
