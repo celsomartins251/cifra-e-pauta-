@@ -423,7 +423,7 @@ const beatGroups={};
 list.forEach((e,i)=>{const b=e.b??0;(beatGroups[b]||(beatGroups[b]=[])).push(i)});
 Object.values(beatGroups).forEach(ids=>{
   if(ids.length<2)return;
-  const xs=ids.map(i=>P[i].x),minGap=10.2,adjusted=[xs[0]];
+  const xs=ids.map(i=>P[i].x),minGap=12.5,adjusted=[xs[0]];
   for(let j=1;j<xs.length;j++)adjusted[j]=Math.max(xs[j],adjusted[j-1]+minGap);
   if(adjusted[adjusted.length-1]-xs[xs.length-1]<.1)return;
   const shift=((xs[0]+xs[xs.length-1])-(adjusted[0]+adjusted[adjusted.length-1]))/2;
