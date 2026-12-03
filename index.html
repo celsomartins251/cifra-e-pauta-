@@ -662,10 +662,10 @@ $('#x8').onclick=()=>{$('#xm').hidden=true;exp(8)};$('#x11').onclick=()=>{$('#xm
 document.addEventListener('click',e=>{const x=$('#xm');if(!x.hidden&&!x.contains(e.target))x.hidden=true});window.addEventListener('afterprint',()=>{$('#pr').innerHTML=''});
 const hv=on=>{$('#help').hidden=!on;$('#wrap').hidden=on;$('#hb').classList.toggle('on',on);window.scrollTo(0,0)};$('#hb').onclick=()=>hv($('#help').hidden);$('#hx').onclick=()=>hv(false);$('#hx2').onclick=()=>hv(false);
 $('#up').onclick=()=>transpose(1);$('#dn').onclick=()=>transpose(-1);$('#fl').onclick=()=>{flats=!flats;transpose(0)};
-$('#add').onclick=()=>{S.measures.splice(sel+1,0,{t:'c',ch:'',nt:PRE('q')});sel=S.measures.length>1?sel+1:0;ab=0;save();R();E()};
-$('#adds').onclick=()=>{const nm={t:'s',ch:'',nt:''};S.measures.splice(sel+1,0,nm);ensureClef(nm);sel=S.measures.length>1?sel+1:0;ab=0;save();R();E()};
+$('#add').onclick=()=>{const nm={t:'c',ch:'',nt:PRE('q')};S.measures.splice(sel+1,0,nm);sel=sel+1;ab=0;cn=-1;save();R();E();toast('Novo compasso de cifra adicionado.')};
+$('#adds').onclick=()=>{const nm={t:'s',ch:'',nt:''};S.measures.splice(sel+1,0,nm);ensureClef(nm);sel=sel+1;ab=0;cn=-1;save();R();E();toast('Nova pauta adicionada. Digite as notas nos campos de cada tempo.')};
 function syncTop(){$('#ttl').value=S.title||'';$('#art').value=S.art||'';$('#tp').value=S.tempo;$('#ts').value=S.ts.join('/');syncSnd()}
-let npT;$('#np').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){clearTimeout(npT);delete b.dataset.c;b.textContent='＋ Novo projeto';const sn=S.snd;S={title:'',art:'',tempo:100,ts:[4,4],cv:1,measures:[],snd:sn};sel=0;ab=0;cn=-1;S.measures.push({t:'c',ch:'',nt:PRE('q')});save();syncTop();R();E();toast('Novo projeto criado. O botão ↶ desfaz.')}else{b.dataset.c=1;b.textContent='Confirmar?';npT=setTimeout(()=>{delete b.dataset.c;b.textContent='＋ Novo projeto'},3000)}};
+$('#np').onclick=()=>{const sn=S.snd;S={title:'',art:'',tempo:100,ts:[4,4],cv:1,measures:[],snd:sn};sel=0;ab=0;cn=-1;S.measures.push({t:'c',ch:'',nt:PRE('q')});save();syncTop();R();E();toast('Novo projeto criado. O botão ↶ desfaz o projeto anterior.')};
 $('#df').onclick=delFig;$('#un').onclick=undo;
 $('#dm').onclick=()=>{if(!S.measures.length)return;S.measures.splice(sel,1);sel=Math.max(0,Math.min(sel,S.measures.length-1));save();R();E()};
 const tabs=()=>document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==$('#side').dataset.t));
