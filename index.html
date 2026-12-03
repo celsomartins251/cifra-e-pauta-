@@ -547,8 +547,8 @@ function ic(x){if(x.k=='barL'){let o='';for(let k=0;k<5;k++)o+=ln(2,22+8*k,36,22
 for(let k=0;k<5;k++)o+=ln(2,top+8*k,W-2,top+8*k,1);o+=cl?(x.v?clefG(x.v,top,bot):''):drawEvs(ls,(t,i)=>12+14*i,top,bot,CL.treble);
 return `<svg viewBox="0 0 ${W} 76" width="${W*.9}" height="68" aria-hidden="true">${o}</svg>`}
 function L(){const m=S.measures[sel],el=$('#lib');if(!m){el.innerHTML='';return}
-el.innerHTML=`<div class="row"><b>Biblioteca</b>${LIB.map((c,i)=>`<button class="tg ${i==lt?'on':''}" data-c="${i}">${c.n}</button>`).join('')}<label>Altura <input id="pc" value="${pc}" style="width:58px"></label><label>Quiáltera n:m <input id="tn" value="${tq}" style="width:62px"></label><button id="kbt" class="tg ${kb?'on':''}">⌨ Teclado</button></div><div class="hint" id="ks"></div><div class="lg">${LIB[lt].it.map((x,j)=>`<button class="lc" data-j="${j}" title="${x.n}: ${x.s}">${ic(x)}<b>${x.n}</b><small>${x.s}</small></button>`).join('')}</div>`;
-$('#pc').oninput=e=>pc=e.target.value;$('#kbt').onclick=()=>{kb=!kb;L()};ks();$('#tn').oninput=e=>tq=e.target.value;
+el.innerHTML=`<div class="row"><b>Biblioteca</b>${LIB.map((c,i)=>`<button class="tg ${i==lt?'on':''}" data-c="${i}">${c.n}</button>`).join('')}<label>Altura <input id="pc" value="${pc}" style="width:58px"></label><label>Quiáltera n:m <input id="tn" value="${tq}" style="width:62px"></label><button id="kbt" class="tg ${kb?'on':''}">⌨ Teclado</button><button id="kplay" title="Iniciar reprodução">▶ Play</button><button id="kstop" title="Parar reprodução">■ Stop</button></div><div class="hint" id="ks"></div><div class="lg">${LIB[lt].it.map((x,j)=>`<button class="lc" data-j="${j}" title="${x.n}: ${x.s}">${ic(x)}<b>${x.n}</b><small>${x.s}</small></button>`).join('')}</div>`;
+$('#pc').oninput=e=>pc=e.target.value;$('#kbt').onclick=()=>{kb=!kb;L()};$('#kplay').onclick=()=>play();$('#kstop').onclick=()=>stop();ks();$('#tn').oninput=e=>tq=e.target.value;
 el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{lt=+b.dataset.c;L()});el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>act(LIB[lt].it[+b.dataset.j]))}
 function act(x){const m=S.measures[sel];if(!m)return;const old=m.nt,p=m.t=='s'?($('#pc').value||'C4').trim():'x',toS=()=>{if(m.t!='s'&&!/^(n|r|dot|tie|tup)$/.test(x.k)){m.t='s';ensureClef(m);x2p(m,($('#pc').value||'C4').trim())}},app=t=>{toS();const a=segs(m.nt,NB());a[ab]=(a[ab]+' '+t).trim();m.nt=a.join(' | ')},last=f=>{toS();edLast(m,f)};
 if(x.k=='n')app(p+x.v);else if(x.k=='r')app('r'+x.v);
@@ -564,7 +564,7 @@ const DS=()=>({c:'piano',b:'piano',m:'piano',d:1,st:'pop',vc:.8,vb:.8,vd:.7,vm:.
 const hz=n=>440*2**((n-69)/12);
 function ens(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});const cp=ac.createDynamicsCompressor(),rv=ac.createConvolver(),rg=ac.createGain(),n=ac.sampleRate*.9|0,ir=ac.createBuffer(1,n,ac.sampleRate);for(let c=0;c<1;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}rv.buffer=ir;rg.gain.value=.075;out=ac.createGain();out.connect(cp);out.connect(rv);rv.connect(rg);rg.connect(cp);cp.connect(ac.destination)}ac.resume()}
 function mix(){ens();try{mg&&mg.disconnect()}catch(e){}const s=SN(),solo=['c','b','d','m'].some(ch=>s['solo'+ch.toUpperCase()]);mg=ac.createGain();mg.gain.value=s.masterMute?0:(s.master??.8)*.72;mg.connect(out);const g=(v,pan,kind)=>{const x=ac.createGain(),p=ac.createStereoPanner(),eq=ac.createBiquadFilter(),cap=kind.toUpperCase(),active=!s['mute'+cap]&&(!solo||s['solo'+cap]);x.gain.value=active?v:0;p.pan.value=pan||0;eq.type='highpass';eq.frequency.value=kind==='b'?38:kind==='c'?95:kind==='d'?45:70;eq.Q.value=.55;x.connect(p);p.connect(eq);eq.connect(mg);BP[kind]=p;return x};BP={};B={c:g(s.vc,s.pc,'c'),b:g(s.vb,s.pb,'b'),d:g(s.vd,s.pd,'d'),m:g(s.vm,s.pm,'m')}}
-function stop(){playing=false;tm.forEach(clearTimeout);tm=[];try{mg&&mg.disconnect()}catch(e){}document.querySelectorAll('.m.on').forEach(x=>x.classList.remove('on'));$('#play').textContent='▶ Tocar'}
+function stop(){playing=false;tm.forEach(clearTimeout);tm=[];try{mg&&mg.disconnect()}catch(e){}document.querySelectorAll('.m.on').forEach(x=>x.classList.remove('on'));$('#play').textContent='▶ Tocar';const ks=$('#kplay');if(ks)ks.disabled=false;const kt=$('#kstop');if(kt)kt.disabled=true}
 const rel=(g,t,d,v,tc)=>{g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t+Math.max(d,.1),tc)};
 function pno(n,t,d,v,o){const f=hz(n),g=ac.createGain(),lp=ac.createBiquadFilter(),w=PW_||(PW_=ac.createPeriodicWave(new Float32Array([0,1,.5,.33,.2,.13,.09,.06,.04]),new Float32Array(9))),dec=Math.max(.8,Math.min(5,4.2-(n-36)*.045)),h=Math.max(d,.15);
 lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(10500,f*10),t);lp.frequency.exponentialRampToValueAtTime(Math.max(520,f*2.4),t+.7);
@@ -600,7 +600,7 @@ ev.forEach((q,j)=>{const nx=j+1<ev.length?ev[j+1]:b,pc=j%2?(ch.bs+7)%12:ch.bs;bi
 if(sn.d){const P=PAT[sn.st]||PAT.pop;for(let q=0;q<sl*2;q++){const j=q%16;for(const k in P){const c=P[k][j];if(c!='x'&&c!='o')continue;const ky=k=='h'&&c=='o'?'o':k;drum(ky,t+q*sd/2,k=='h'||k=='r'?(q%4==0?1:.65):1,B.d)}}}
 if(m.t=='s'){const mc=cf(m),ev=pn(m.nt,mc,bl);for(let x=0;x<ev.length;x++){const e=ev[x];if(e.r)continue;if(mc=='perc'){drum(PM[e.l],t+e.t*sd,.9,B.d);continue}let d=e.d;while(ev[x].tie&&ev[x+1]&&!ev[x+1].r&&mid(ev[x+1])==mid(e)){x++;d+=ev[x].d}mi(mid(e),t+e.t*sd,d*sd*.95,.8,B.m)}}
 OV=-1;return t+sl*sd}
-function play(){stop();if(!S.measures.length)return;mix();playing=true;$('#play').textContent='■ Parar';let t=ac.currentTime+.3,k=0;
+function play(){stop();if(!S.measures.length){toast('Adicione um compasso antes de reproduzir.');return}mix();playing=true;$('#play').textContent='■ Parar';const ks=$('#kplay');if(ks)ks.disabled=true;const kt=$('#kstop');if(kt)kt.disabled=false;let t=ac.currentTime+.3,k=0;
 const pump=()=>{if(!playing)return;const n=S.measures.length;if(!n){stop();return}
 while(playing&&t<ac.currentTime+1.2&&(loop||k<n)){t=schedM(k%n,t);k++;if(tm.length>40)tm=tm.slice(-20)}
 if(!loop&&k>=n){tm.push(setTimeout(()=>{if(playing)stop()},Math.max(0,(t-ac.currentTime)*1000)));return}
@@ -717,7 +717,7 @@ R();E();
 
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('./sw.js?v=24', {
+      const registration = await navigator.serviceWorker.register('./sw.js?v=25', {
         scope: './',
         updateViaCache: 'none'
       });
