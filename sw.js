@@ -1,9 +1,9 @@
-const CACHE_NAME = "cifra-e-pauta-v19";
+const CACHE_NAME = "cifra-e-pauta-v20";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./Iconi_correto.png"
+  "./icon-192.png",\n  "./icon-512.png",\n  "./icon-maskable-512.png",\n  "./apple-touch-icon.png"
 ];
 
 self.addEventListener("install", event => {
