@@ -182,7 +182,7 @@ body.mixer-open #mn{padding-bottom:calc(250px + env(safe-area-inset-bottom,0px))
 <b>Exportar PDF (A4)</b><div class="row"><button id="pdf8">8 pautas por página</button><button id="pdf11">11 pautas por página</button></div><span class="hint">Gera o PDF em A4 e pede para você salvar. Com 8 pautas, 3 compassos por linha (maior); com 11, 4 compassos por linha.</span></div>
 <div id="snd" class="ed">
 <label>Cifras (acompanhamento)<select id="s_c"><option value="piano">Piano</option><option value="nylon">Violão (nylon)</option><option value="clean">Guitarra (clean)</option><option value="">Desligado</option></select></label>
-<label>Baixo<select id="s_b"><option value="bass">Baixo elétrico</option><option value="">Desligado</option></select></label>
+<label>Baixo da cifra<select id="s_b"><option value="piano">Baixo do piano (suave)</option><option value="bass">Baixo elétrico</option><option value="">Desligado</option></select></label>
 <label>Melodia (pauta)<select id="s_m"><option value="piano">Piano</option><option value="nylon">Violão (nylon)</option><option value="clean">Guitarra (clean)</option><option value="bass">Baixo</option><option value="lead">Sintetizador</option></select></label>
 <label><input type="checkbox" id="s_d"> Bateria</label>
 <label>Estilo da bateria<select id="s_st"><option value="pop">Pop 8 tempos</option><option value="rock">Rock</option><option value="samba">Samba</option><option value="bossa">Bossa nova</option><option value="funk">Funk 16</option><option value="balada">Balada</option></select></label>
@@ -416,12 +416,12 @@ if(w=='q')return `<path d="M${x-2} ${top+6}l5 6 -5 6 4 5q-4 0 -4 4" fill="none" 
 const c=FLG[w];let o=ln(x+3,top+10,x-2-(c-1)*1.1,top+22+(c-1)*8,1.5);for(let k=0;k<c;k++){const cx=x-1.5-k*1.1,cy=top+13+k*8;o+=`<circle cx="${cx}" cy="${cy}" r="2.1" fill="currentColor"/><path d="M${cx+1.5} ${cy-1}q2.2 0 ${3.2+k*1.1} -3.2" fill="none" stroke="currentColor" stroke-width="1.2"/>`}return o}
 function drawEvs(list,xf,top,bot,c,hl){let o='',pv=null,gs={};
 const P=list.map((e,i)=>e.r?{x:xf(e.t,i),d:0}:({x:xf(e.t,i),d:e.x?4:e.step-c.b})),all=[],gof=[];
-/* Abre espaço somente entre cabeças de semicolcheias consecutivas.
-   Colcheias, semínimas, pausas e demais figuras mantêm suas posições originais. */
+/* Espaça apenas semicolcheias consecutivas, incluindo cabeças em X.
+   O ajuste respeita os limites do compasso e não desloca outras figuras. */
 const sixteenthRuns=[];
 let sixteenthRun=[];
 list.forEach((e,i)=>{
-  if(!e.r&&!e.x&&e.cd==='s') sixteenthRun.push(i);
+  if(!e.r&&e.cd==='s') sixteenthRun.push(i);
   else {
     if(sixteenthRun.length>1) sixteenthRuns.push(sixteenthRun);
     sixteenthRun=[];
@@ -429,11 +429,19 @@ list.forEach((e,i)=>{
 });
 if(sixteenthRun.length>1) sixteenthRuns.push(sixteenthRun);
 sixteenthRuns.forEach(ids=>{
-  const xs=ids.map(i=>P[i].x),minGap=15.2,adjusted=[xs[0]];
+  const xs=ids.map(i=>P[i].x);
+  const first=ids[0],last=ids[ids.length-1];
+  const left=first>0?P[first-1].x+7:xf(0,0)+5;
+  const right=last<list.length-1?P[last+1].x-7:xf(slots(),list.length)-3;
+  const room=Math.max(xs.length-1,right-left);
+  const minGap=Math.min(15.2,room/(ids.length-1));
+  const adjusted=[xs[0]];
   for(let j=1;j<xs.length;j++) adjusted[j]=Math.max(xs[j],adjusted[j-1]+minGap);
-  if(adjusted[adjusted.length-1]-xs[xs.length-1]<.1)return;
-  const shift=((xs[0]+xs[xs.length-1])-(adjusted[0]+adjusted[adjusted.length-1]))/2;
-  ids.forEach((i,j)=>P[i].x=adjusted[j]+shift);
+  const span=adjusted[adjusted.length-1]-adjusted[0];
+  const center=(xs[0]+xs[xs.length-1])/2;
+  let start=center-span/2;
+  start=Math.max(left,Math.min(start,right-span));
+  ids.forEach((i,j)=>P[i].x=start+(adjusted[j]-adjusted[0]));
 });
 let cu=null;
 list.forEach((e,i)=>{const bm=!e.r&&e.cd!='w'&&(FLG[e.cd]||0)>0,gid=e.g?e.g.id:0;if(bm&&cu&&cu.b==e.b&&cu.gid==gid)cu.i.push(i);else{cu=bm?{b:e.b,gid,i:[i]}:null;if(cu)all.push(cu)}});
@@ -533,7 +541,7 @@ if(!fits(m)){m.nt=old;toast(capMsg());E();return}
 save();R();E()}
 /* áudio: banco de timbres sintetizados, 100% offline */
 let ac,out,mg,B,BP={},tm=[],playing=false,nb_,PW_,kc={};
-const DS=()=>({c:'piano',b:'bass',m:'piano',d:1,st:'pop',vc:.8,vb:.8,vd:.7,vm:.9,pc:0,pb:0,pd:0,pm:0,master:.8,masterMute:false,muteC:false,muteB:false,muteD:false,muteM:false,soloC:false,soloB:false,soloD:false,soloM:false}),SN=()=>S.snd=Object.assign(DS(),S.snd||{});
+const DS=()=>({c:'piano',b:'piano',m:'piano',d:1,st:'pop',vc:.8,vb:.8,vd:.7,vm:.9,pc:0,pb:0,pd:0,pm:0,master:.8,masterMute:false,muteC:false,muteB:false,muteD:false,muteM:false,soloC:false,soloB:false,soloD:false,soloM:false}),SN=()=>{const s=S.snd=Object.assign(DS(),S.snd||{});if(s.b==='bass')s.b='piano';return s};
 const hz=n=>440*2**((n-69)/12);
 function ens(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});const cp=ac.createDynamicsCompressor(),rv=ac.createConvolver(),rg=ac.createGain(),n=ac.sampleRate*.9|0,ir=ac.createBuffer(1,n,ac.sampleRate);for(let c=0;c<1;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}rv.buffer=ir;rg.gain.value=.075;out=ac.createGain();out.connect(cp);out.connect(rv);rv.connect(rg);rg.connect(cp);cp.connect(ac.destination)}ac.resume()}
 function mix(){ens();try{mg&&mg.disconnect()}catch(e){}const s=SN(),solo=['c','b','d','m'].some(ch=>s['solo'+ch.toUpperCase()]);mg=ac.createGain();mg.gain.value=s.masterMute?0:(s.master??.8)*.72;mg.connect(out);const g=(v,pan,kind)=>{const x=ac.createGain(),p=ac.createStereoPanner(),eq=ac.createBiquadFilter(),cap=kind.toUpperCase(),active=!s['mute'+cap]&&(!solo||s['solo'+cap]);x.gain.value=active?v:0;p.pan.value=pan||0;eq.type='highpass';eq.frequency.value=kind==='b'?38:kind==='c'?95:kind==='d'?45:70;eq.Q.value=.55;x.connect(p);p.connect(eq);eq.connect(mg);BP[kind]=p;return x};BP={};B={c:g(s.vc,s.pc,'c'),b:g(s.vb,s.pb,'b'),d:g(s.vd,s.pd,'d'),m:g(s.vm,s.pm,'m')}}
@@ -701,7 +709,7 @@ R();E();
 
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('./sw.js', {
+      const registration = await navigator.serviceWorker.register('./sw.js?v=10', {
         scope: './',
         updateViaCache: 'none'
       });
@@ -710,6 +718,8 @@ R();E();
       const check = () => registration.update().catch(() => {});
       check();
       window.addEventListener('online', check);
+      window.addEventListener('focus', check);
+      window.addEventListener('pageshow', check);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') check();
       });
