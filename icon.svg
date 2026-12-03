@@ -1,12 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#111111"/>
-  <g fill="none" stroke="#d6ad4b" stroke-width="14" stroke-linecap="round">
-    <path d="M92 150h328M92 196h328M92 242h328M92 288h328M92 334h328"/>
+  <defs>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ea580c"/>
+      <stop offset="1" stop-color="#b43a08"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#orange)"/>
+  <g stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".96">
+    <path d="M64 196h384M64 238h384M64 280h384M64 322h384M64 364h384"/>
   </g>
-  <g fill="#f0c75e">
-    <ellipse cx="178" cy="286" rx="24" ry="17" transform="rotate(-22 178 286)"/>
-    <path d="M198 282V132h14v150z"/>
-    <ellipse cx="304" cy="240" rx="24" ry="17" transform="rotate(-22 304 240)"/>
-    <path d="M324 236V96h14v140z"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round">
+    <path d="M104 338l60-76" stroke-width="22"/>
+    <path d="M170 266V132" stroke-width="12"/>
+    <path d="M300 314V148M410 272V112" stroke-width="12"/>
+    <path d="M294 142l122-40v38l-122 40z" fill="#fff" stroke="none"/>
+  </g>
+  <g fill="#fff">
+    <ellipse cx="270" cy="322" rx="34" ry="25" transform="rotate(-20 270 322)"/>
+    <ellipse cx="380" cy="280" rx="34" ry="25" transform="rotate(-20 380 280)"/>
   </g>
 </svg>
